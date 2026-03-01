@@ -66,6 +66,8 @@ func (m *GoogleChatManager) prepareMessage(alert alertmgrtmpl.Alert) ([]chatv1.M
 			return messages, err
 		}
 		msg.CardsV2 = []*chatv1.CardWithId{&card}
+		// Suppress plain-text when cardsV2 is present to avoid duplicate rendering.
+		msg.Text = ""
 	}
 
 	// Add the message to batch.

@@ -126,15 +126,15 @@ func TestGoogleChatTemplate(t *testing.T) {
 		}),
 	}
 
-	expectedMessage := "*(HIGH) Testalert - Firing*\nDryrun: true\nTeam: qa\n\n"
-
 	msgs, err := chat.prepareMessage(alert)
 	if err != nil {
 		t.Fatal(err)
 	}
 
 	assert.Equal(t, "message.tmpl", filepath.Base(chat.msgTmpl.Name()), "Message template name")
-	assert.Equal(t, expectedMessage, msgs[0].Text, "Message content")
+	// When cardsV2 is present, text is suppressed and card is populated.
+	assert.Empty(t, msgs[0].Text, "Text should be empty when cardsV2 is present")
+	assert.NotEmpty(t, msgs[0].CardsV2, "CardsV2 should be populated")
 }
 
 func TestTemplateFunctions(t *testing.T) {
@@ -304,9 +304,9 @@ func TestPrepareMessage(t *testing.T) {
 		msgs, err := chat.prepareMessage(alert)
 		require.NoError(t, err)
 		require.Len(t, msgs, 1)
-		assert.Contains(t, msgs[0].Text, "CRITICAL")
-		assert.Contains(t, msgs[0].Text, "Testalert")
-		assert.Contains(t, msgs[0].Text, "Firing")
+		// When cardsV2 is present, text is suppressed.
+		assert.Empty(t, msgs[0].Text, "Text should be empty when cardsV2 is present")
+		assert.NotEmpty(t, msgs[0].CardsV2, "CardsV2 should be populated")
 	})
 
 	t.Run("handles empty annotations", func(t *testing.T) {
@@ -323,6 +323,8 @@ func TestPrepareMessage(t *testing.T) {
 		msgs, err := chat.prepareMessage(alert)
 		require.NoError(t, err)
 		require.Len(t, msgs, 1)
-		assert.Contains(t, msgs[0].Text, "WARNING")
+		// When cardsV2 is present, text is suppressed.
+		assert.Empty(t, msgs[0].Text, "Text should be empty when cardsV2 is present")
+		assert.NotEmpty(t, msgs[0].CardsV2, "CardsV2 should be populated")
 	})
 }
